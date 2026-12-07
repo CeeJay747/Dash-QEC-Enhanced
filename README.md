@@ -23,9 +23,9 @@ DashQEC fills every course, teacher, and online-learning evaluation form for you
 
 ## Supported portals
 
-| Portal | URL | Flow |
-| --- | --- | --- |
-| Main campus | `portals.au.edu.pk/qec/` | Teacher → Online → Course |
+| Portal       | URL                                | Flow                      |
+| ------------ | ---------------------------------- | ------------------------- |
+| Main campus  | `portals.au.edu.pk/qec/`           | Teacher → Online → Course |
 | Kamra campus | `aackportals.au.edu.pk/Kamra_QEC/` | Course → Teacher → Online |
 
 ## Install
@@ -56,5 +56,5 @@ DashQEC fills every course, teacher, and online-learning evaluation form for you
   <sub>Thanks to Adil <a href="https://github.com/asdadil10">@asdadil10</a>  for the help on building this. </sub>
 </div>
 <div align="center">
-  <sub>Fork of DashQEC by <a href="https://github.com/5h3rd1l">@5h3rd1l</a> · rebuilt for Kamra</sub>
+  <sub>Fork of DashQEC by <a href="https://github.com/5h3rd1l">@5h3rd1l</a></sub>
 </div>
