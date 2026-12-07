@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DashQEC — Evaluation Report</title>
+    <style>
+        :root {
+            --paper: #f3f0e7;
+            --paper-2: #fffdf6;
+            --ink: #0b0b0b;
+            --subtext: rgba(11, 11, 11, 0.56);
+            --lime: #d7ff3e;
+            --sky: #8bd3ff;
+            --orange: #ff5a1f;
+            --line: 2px solid var(--ink);
+            --line-thick: 2.5px solid var(--ink);
+            --shadow: 7px 7px 0 var(--ink);
+            --shadow-sm: 3px 3px 0 var(--ink);
+            --font-display: "Archivo Black", "Arial Black", "Helvetica Neue", sans-serif;
+            --font-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            --success-bg: #e9ffb0;
+            --success-text: #3f5a00;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { background: var(--paper); }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 32px 20px 48px;
+            background-color: var(--paper);
+            background-image: radial-gradient(rgba(11, 11, 11, 0.11) 1px, transparent 1.2px);
+            background-size: 16px 16px;
+            color: var(--ink);
+            font-family: var(--font-body);
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .shell { max-width: 980px; margin: 0 auto; }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; }
+
+        .brand-mark {
+            width: 48px;
+            height: 48px;
+            border: var(--line);
+            border-radius: 12px;
+            background: var(--ink);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-name {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 22px;
+            line-height: 1;
+            letter-spacing: -0.045em;
+        }
+
+        .brand-sub {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+            font-family: var(--font-mono);
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            color: var(--subtext);
+        }
+
+        .fork-tag {
+            padding: 2px 6px;
+            border: 1.5px solid var(--ink);
+            border-radius: 999px;
+            background: var(--lime);
+            color: var(--ink);
+            font-family: var(--font-mono);
+            font-size: 7.5px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 16px;
+            border: var(--line);
+            border-radius: 11px;
+            background: var(--lime);
+            color: var(--ink);
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .button:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+        .button:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+        .button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+        .paper {
+            padding: 30px;
+            border: var(--line-thick);
+            border-radius: 22px;
+            background: var(--paper-2);
+            box-shadow: var(--shadow);
+        }
+
+        .hero {
+            padding-bottom: 22px;
+            margin-bottom: 24px;
+            border-bottom: var(--line-thick);
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 4px 9px;
+            border: 1.5px solid var(--ink);
+            border-radius: 999px;
+            background: var(--lime);
+            font-family: var(--font-mono);
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+        }
+
+        h1 {
+            margin: 12px 0 8px;
+            font-family: var(--font-display);
+            font-size: 46px;
+            font-weight: 400;
+            line-height: 0.95;
+            letter-spacing: -0.045em;
+            text-transform: uppercase;
+        }
+
+        .timestamp {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 0.04em;
+            color: var(--subtext);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card {
+            padding: 16px;
+            border: var(--line);
+            border-radius: 14px;
+            background: var(--paper-2);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-card:nth-child(1) { background: var(--lime); }
+        .stat-card:nth-child(2) { background: var(--sky); }
+
+        .stat-label {
+            display: block;
+            margin-bottom: 6px;
+            font-family: var(--font-mono);
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(11, 11, 11, 0.6);
+        }
+
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 26px;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+        }
+
+        .section-title {
+            margin: 34px 0 12px;
+            font-family: var(--font-display);
+            font-size: 19px;
+            letter-spacing: -0.03em;
+            text-transform: uppercase;
+        }
+
+        .section-title::before {
+            content: "";
+            display: inline-block;
+            width: 13px;
+            height: 13px;
+            margin-right: 8px;
+            border: 2px solid var(--ink);
+            border-radius: 3px;
+            background: var(--lime);
+            vertical-align: -1px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            border: var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--paper-2);
+        }
+
+        thead th {
+            padding: 10px 13px;
+            border-bottom: var(--line);
+            background: var(--ink);
+            color: var(--paper-2);
+            font-family: var(--font-mono);
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        tbody td {
+            padding: 12px 13px;
+            border-bottom: 1.5px solid rgba(11, 11, 11, 0.14);
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        tbody tr:nth-child(even) { background: rgba(243, 240, 231, 0.5); }
+        tbody tr:last-child td { border-bottom: 0; }
+
+        .grade-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            padding: 4px 9px;
+            border: 1.5px solid var(--ink);
+            border-radius: 6px;
+            background: var(--ink);
+            color: var(--lime);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .status-badge {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .empty {
+            padding: 60px 20px;
+            border: 2px dashed rgba(11, 11, 11, 0.3);
+            border-radius: 14px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--subtext);
+            text-align: center;
+        }
+
+        .footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 22px;
+            font-family: var(--font-mono);
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--subtext);
+            text-align: center;
+        }
+
+        .footer a {
+            color: var(--ink);
+            text-decoration: none;
+            border-bottom: 1.5px solid var(--ink);
+        }
+
+        .footer a:hover { background: var(--lime); }
+
+        @media (max-width: 720px) {
+            body { padding: 20px 12px 32px; }
+            .paper { padding: 20px; box-shadow: 4px 4px 0 var(--ink); }
+            h1 { font-size: 34px; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .topbar { align-items: flex-start; }
+            .brand-name { font-size: 19px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <header class="topbar">
+            <div class="brand">
+                <img src="assets/brand-mark.svg" alt="DashQEC logo" class="brand-mark">
+                <div>
+                    <span class="brand-name">DASHQEC</span>
+                    <span class="brand-sub">EVALUATION REPORT <span class="fork-tag">FORK</span></span>
+                </div>
+            </div>
+            <button id="downloadCsv" class="button" type="button">Download CSV ↓</button>
+        </header>
+
+        <main class="paper">
+            <section class="hero">
+                <span class="eyebrow">QEC AUTOPILOT · MAIN + KAMRA</span>
+                <h1>Evaluation Summary</h1>
+                <div class="timestamp" id="reportDate"></div>
+            </section>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Total Processed</span>
+                    <div class="stat-value" id="totalCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Exceptions Applied</span>
+                    <div class="stat-value" id="exceptionCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Completion Time</span>
+                    <div class="stat-value" id="completionTime">—</div>
+                </div>
+            </div>
+
+            <div id="reportSections"></div>
+        </main>
+
+        <footer class="footer">
+            <span>FORK OF <a href="https://github.com/5h3rd1l" target="_blank" rel="noopener noreferrer">DASHQEC</a> BY @5H3RD1L</span>
+            <span>✦</span>
+            <span>REBUILT FOR KAMRA</span>
+        </footer>
+    </div>
+    <script src="report.js"></script>
+</body>
+</html>

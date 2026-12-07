@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DashQEC — QEC Autopilot</title>
+    <style>
+        :root {
+            --paper: #f3f0e7;
+            --paper-2: #fffdf6;
+            --ink: #0b0b0b;
+            --ink-soft: rgba(11, 11, 11, 0.58);
+            --lime: #d7ff3e;
+            --lime-deep: #b8dd1f;
+            --orange: #ff5a1f;
+            --sky: #8bd3ff;
+            --line: 2px solid var(--ink);
+            --line-thick: 2.5px solid var(--ink);
+            --radius: 16px;
+            --shadow: 5px 5px 0 var(--ink);
+            --shadow-sm: 3px 3px 0 var(--ink);
+            --font-display: "Archivo Black", "Arial Black", "Helvetica Neue", sans-serif;
+            --font-body: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: "DejaVu Sans Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { background: var(--paper); }
+
+        body {
+            width: 420px;
+            max-height: 666px;
+            overflow-y: auto;
+            margin: 0;
+            padding: 14px 16px;
+            zoom: 0.9;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            background-color: var(--paper);
+            background-image: radial-gradient(rgba(11, 11, 11, 0.11) 1px, transparent 1.2px);
+            background-size: 14px 14px;
+            color: var(--ink);
+            font-family: var(--font-body);
+            font-size: 13px;
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+            display: none;
+        }
+
+        button, select, a { -webkit-tap-highlight-color: transparent; }
+        button:focus-visible, select:focus-visible, a:focus-visible {
+            outline: 3px solid var(--ink);
+            outline-offset: 2px;
+        }
+
+        /* ---------- Masthead ---------- */
+        .masthead {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 11px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+        .brand-mark {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 auto;
+            border: var(--line);
+            border-radius: 12px;
+            background: var(--ink);
+            box-shadow: var(--shadow-sm);
+            display: block;
+        }
+
+        .brand-text { min-width: 0; }
+
+        .brand-line { display: flex; align-items: center; gap: 6px; }
+
+        .brand-name {
+            font-family: var(--font-display);
+            font-size: 21px;
+            line-height: 1;
+            letter-spacing: -0.045em;
+        }
+
+        .fork-tag {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            padding: 3px 6px;
+            border: 1.5px solid var(--ink);
+            border-radius: 999px;
+            background: var(--lime);
+            line-height: 1;
+        }
+
+        .brand-sub {
+            display: block;
+            margin-top: 3px;
+            font-family: var(--font-mono);
+            font-size: 7.5px;
+            font-weight: 700;
+            letter-spacing: 0.17em;
+            color: var(--ink-soft);
+            white-space: nowrap;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex: 0 0 auto;
+            padding: 5px 9px;
+            border: var(--line);
+            border-radius: 999px;
+            background: var(--paper-2);
+            box-shadow: 2px 2px 0 var(--ink);
+            font-family: var(--font-mono);
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 0.11em;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border: 1.5px solid var(--ink);
+            border-radius: 50%;
+            background: #9c9c9c;
+            transition: background 0.2s ease;
+        }
+
+        .status-dot.active {
+            background: var(--lime);
+            animation: pulse 1.15s ease-out infinite;
+        }
+
+        .status-dot.done { background: var(--ink); }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(215, 255, 62, 0.85); }
+            50% { box-shadow: 0 0 0 6px rgba(215, 255, 62, 0); }
+        }
+
+        /* ---------- Ticker ---------- */
+        .ticker {
+            overflow: hidden;
+            margin-bottom: 10px;
+            border: var(--line);
+            border-radius: 999px;
+            background: var(--lime);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .ticker-track {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: max-content;
+            padding: 5px 0;
+            font-family: var(--font-mono);
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            white-space: nowrap;
+            animation: marquee 24s linear infinite;
+        }
+
+        .ticker-track .spark { font-size: 8px; }
+
+        @keyframes marquee {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ticker-track { animation: none; }
+            .status-dot.active, #progressBar { animation: none; }
+        }
+
+        /* ---------- Portal strip ---------- */
+        .portal-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-family: var(--font-mono);
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+        }
+
+        .portal-label { color: var(--ink-soft); }
+
+        .portal-badge {
+            padding: 3px 8px;
+            border: 1.5px solid var(--ink);
+            border-radius: 999px;
+            background: #e7e3d7;
+            color: var(--ink-soft);
+        }
+
+        .portal-badge[data-portal="kamra"] { background: var(--lime); color: var(--ink); }
+        .portal-badge[data-portal="legacy"] { background: var(--sky); color: var(--ink); }
+        .portal-badge[data-portal="none"] { background: #e7e3d7; color: var(--ink-soft); }
+
+        .portal-hint {
+            margin-left: auto;
+            font-size: 7.5px;
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            color: var(--ink-soft);
+        }
+
+        /* ---------- Cards ---------- */
+        .card {
+            padding: 12px;
+            margin-bottom: 11px;
+            border: var(--line-thick);
+            border-radius: var(--radius);
+            background: var(--paper-2);
+            box-shadow: var(--shadow);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .step {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            flex: 0 0 auto;
+            border: var(--line);
+            border-radius: 6px;
+            background: var(--lime);
+            font-family: var(--font-mono);
+            font-size: 8.5px;
+            font-weight: 700;
+        }
+
+        .card h2 {
+            margin: 0;
+            font-family: var(--font-display);
+            font-size: 15px;
+            letter-spacing: -0.025em;
+            text-transform: uppercase;
+        }
+
+        .card-head .mini-btn { margin-left: auto; }
+
+        .field-label {
+            display: block;
+            margin-bottom: 6px;
+            font-family: var(--font-mono);
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+        }
+
+        /* ---------- Grade select ---------- */
+        .select-wrap { position: relative; }
+
+        .select-wrap::after {
+            content: "";
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            width: 9px;
+            height: 9px;
+            border-right: 2.5px solid var(--ink);
+            border-bottom: 2.5px solid var(--ink);
+            transform: translateY(-70%) rotate(45deg);
+            pointer-events: none;
+        }
+
+        select#grade {
+            width: 100%;
+            padding: 9px 34px 9px 12px;
+            appearance: none;
+            -webkit-appearance: none;
+            border: var(--line);
+            border-radius: 12px;
+            background: var(--lime);
+            color: var(--ink);
+            font-family: var(--font-display);
+            font-size: 14px;
+            letter-spacing: -0.01em;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+        }
+
+        select#grade:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+
+        /* ---------- Buttons ---------- */
+        .mini-btn,
+        .add-btn,
+        .run-btn,
+        .report-btn {
+            cursor: pointer;
+            border: var(--line);
+            border-radius: 10px;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--ink);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+        }
+
+        .mini-btn {
+            padding: 5px 8px;
+            font-size: 8px;
+            background: var(--paper-2);
+            box-shadow: 2px 2px 0 var(--ink);
+        }
+
+        .add-btn {
+            width: 100%;
+            margin-top: 3px;
+            padding: 8px;
+            font-size: 9.5px;
+            background: var(--paper-2);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mini-btn:hover,
+        .add-btn:hover,
+        .report-btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0 var(--ink);
+            background: var(--lime);
+        }
+
+        .mini-btn:active,
+        .add-btn:active,
+        .report-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0 0 0 var(--ink);
+        }
+
+        .mini-btn:disabled,
+        .add-btn:disabled {
+            opacity: 0.55;
+            cursor: wait;
+            transform: none;
+        }
+
+        /* ---------- Exceptions ---------- */
+        .exceptions { display: flex; flex-direction: column; gap: 7px; }
+
+        .exception-row {
+            display: grid;
+            grid-template-columns: 72px minmax(0, 1fr) 48px 28px;
+            gap: 6px;
+            align-items: center;
+            margin: 0;
+        }
+
+        .exception-row select {
+            width: 100%;
+            min-width: 0;
+            padding: 6px 7px;
+            appearance: auto;
+            -webkit-appearance: auto;
+            border: 1.5px solid var(--ink);
+            border-radius: 8px;
+            background: var(--paper-2);
+            color: var(--ink);
+            font-family: var(--font-body);
+            font-size: 10.5px;
+            font-weight: 600;
+            box-shadow: none;
+            cursor: pointer;
+        }
+
+        .exception-row select:hover { background: #fff; }
+
+        .remove-btn {
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border: 1.5px solid var(--ink);
+            border-radius: 7px;
+            background: var(--paper-2);
+            color: var(--ink);
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 2px 2px 0 var(--ink);
+            transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
+        }
+
+        .remove-btn:hover {
+            background: var(--orange);
+            color: var(--paper-2);
+            transform: translate(-1px, -1px);
+        }
+
+        .error-text {
+            margin-top: 6px;
+            font-family: var(--font-mono);
+            font-size: 8.5px;
+            font-weight: 700;
+            color: var(--orange);
+        }
+
+        .hint {
+            margin: 6px 0 0;
+            font-family: var(--font-mono);
+            font-size: 7.5px;
+            line-height: 1.55;
+            color: var(--ink-soft);
+        }
+
+        /* ---------- Run card ---------- */
+        .run-card {
+            padding: 12px;
+            margin-bottom: 11px;
+            border: var(--line-thick);
+            border-radius: var(--radius);
+            background: var(--ink);
+            color: var(--paper-2);
+            box-shadow: 5px 5px 0 var(--lime);
+        }
+
+        .run-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 9px;
+        }
+
+        .run-card h2 {
+            margin: 0 0 2px;
+            font-family: var(--font-display);
+            font-size: 16px;
+            letter-spacing: -0.025em;
+            text-transform: uppercase;
+            color: var(--paper-2);
+        }
+
+        .run-sub {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 8px;
+            letter-spacing: 0.05em;
+            color: rgba(243, 240, 231, 0.62);
+        }
+
+        .run-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            padding: 11px 15px;
+            background: var(--lime);
+            font-family: var(--font-display);
+            font-size: 16px;
+            letter-spacing: 0.005em;
+            box-shadow: 5px 5px 0 #000;
+        }
+
+        .run-btn .arrow {
+            font-family: var(--font-body);
+            font-size: 20px;
+            line-height: 1;
+            transition: transform 0.15s ease;
+        }
+
+        .run-btn:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 #000; }
+        .run-btn:hover .arrow { transform: translateX(3px); }
+        .run-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #000; }
+
+        .run-btn.is-stop { background: var(--orange); color: var(--paper-2); }
+
+        /* ---------- Progress ---------- */
+        .progress {
+            margin-top: 11px;
+            padding-top: 11px;
+            border-top: 2px dashed rgba(243, 240, 231, 0.26);
+        }
+
+        .progress-top {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 0.11em;
+            text-transform: uppercase;
+            color: rgba(243, 240, 231, 0.62);
+        }
+
+        #progressPercent {
+            font-family: var(--font-display);
+            font-size: 24px;
+            letter-spacing: -0.03em;
+            color: var(--lime);
+            line-height: 1;
+        }
+
+        .progress-bar-bg {
+            height: 10px;
+            margin: 7px 0 8px;
+            overflow: hidden;
+            border: 1.5px solid rgba(243, 240, 231, 0.35);
+            border-radius: 999px;
+            background: rgba(243, 240, 231, 0.12);
+        }
+
+        #progressBar {
+            width: 0%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                -45deg,
+                var(--lime) 0 6px,
+                var(--lime-deep) 6px 12px
+            );
+            background-size: 200% 100%;
+            transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            animation: stripes 1.1s linear infinite;
+        }
+
+        @keyframes stripes {
+            to { background-position: 24px 0; }
+        }
+
+        #progressDetail {
+            overflow: hidden;
+            font-family: var(--font-mono);
+            font-size: 8.5px;
+            color: rgba(243, 240, 231, 0.72);
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .report-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 9px;
+            font-size: 9.5px;
+            background: var(--paper-2);
+            box-shadow: 3px 3px 0 var(--lime);
+        }
+
+        .report-btn:hover { background: var(--lime); }
+
+        /* ---------- Footer ---------- */
+        .footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 1px 0 3px;
+            font-family: var(--font-mono);
+            font-size: 7.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--ink-soft);
+            text-align: center;
+        }
+
+        .footer a {
+            color: var(--ink);
+            text-decoration: none;
+            border-bottom: 1.5px solid var(--ink);
+        }
+
+        .footer a:hover { background: var(--lime); }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <header class="masthead">
+        <div class="brand">
+            <img src="assets/brand-mark.svg" alt="DashQEC logo" class="brand-mark">
+            <div class="brand-text">
+                <div class="brand-line">
+                    <span class="brand-name">DASHQEC</span>
+                    <span class="fork-tag">FORK</span>
+                </div>
+                <span class="brand-sub">QEC FORM AUTOPILOT</span>
+            </div>
+        </div>
+        <div class="status">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="statusLabel">IDLE</span>
+        </div>
+    </header>
+
+    <div class="ticker" aria-hidden="true">
+        <div class="ticker-track">
+            <span>MAIN + KAMRA CAMPUS</span><span class="spark">✦</span>
+            <span>COURSE / TEACHER / ONLINE</span><span class="spark">✦</span>
+            <span>NO CLICKING REQUIRED</span><span class="spark">✦</span>
+            <span>MAIN + KAMRA CAMPUS</span><span class="spark">✦</span>
+            <span>COURSE / TEACHER / ONLINE</span><span class="spark">✦</span>
+            <span>NO CLICKING REQUIRED</span><span class="spark">✦</span>
+        </div>
+    </div>
+
+    <div class="portal-row">
+        <span class="portal-label">PORTAL</span>
+        <span id="portalBadge" class="portal-badge" data-portal="none">DETECTING…</span>
+        <span class="portal-hint">OPEN THE QEC TAB TO SYNC</span>
+    </div>
+
+    <section class="card">
+        <div class="card-head">
+            <span class="step">01</span>
+            <h2>Default grade</h2>
+        </div>
+        <label class="field-label" for="grade">Applied to every question</label>
+        <div class="select-wrap">
+            <select id="grade">
+                <option value="1">A — Excellent</option>
+                <option value="2" selected>B — Very good</option>
+                <option value="3">C — Good</option>
+                <option value="4">D — Fair</option>
+            </select>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <span class="step">02</span>
+            <h2>Exceptions</h2>
+            <button id="syncAllForms" class="mini-btn" type="button">SYNC PORTAL</button>
+        </div>
+        <div id="exceptionsList" class="exceptions"></div>
+        <div id="exceptionsMessage" class="error-text hidden"></div>
+        <button id="addException" class="add-btn" type="button">+ ADD EXCEPTION</button>
+        <p class="hint">Teacher form matches by teacher name. Course forms match by course name.</p>
+    </section>
+
+    <section class="run-card">
+        <div class="run-top">
+            <span class="step">03</span>
+            <div>
+                <h2>Run it</h2>
+                <p class="run-sub">Fills, submits, and moves to the next form.</p>
+            </div>
+        </div>
+        <button id="startAutoFill" class="run-btn" type="button">
+            <span>RUN AUTOMATION</span>
+            <span class="arrow">→</span>
+        </button>
+        <div id="progressContainer" class="progress hidden">
+            <div class="progress-top">
+                <span id="progressLabel">PROGRESS</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div id="progressBar"></div>
+            </div>
+            <div id="progressDetail">Initializing…</div>
+            <button id="showReportBtn" class="report-btn hidden" type="button">VIEW FINAL REPORT</button>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <span>FORK OF <a href="https://github.com/5h3rd1l" target="_blank" rel="noopener noreferrer">DASHQEC</a> BY @5H3RD1L</span>
+        <span>✦</span>
+        <span>REBUILT FOR KAMRA</span>
+    </footer>
+
+    <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DashQEC mark">
+  <rect width="512" height="512" rx="112" fill="#0B0B0B"/>
+  <rect x="26" y="26" width="460" height="460" rx="92" fill="none" stroke="#F3F0E7" stroke-width="6" opacity="0.16"/>
+  <rect x="120" y="110" width="272" height="272" rx="64" fill="#F3F0E7"/>
+  <rect x="192" y="182" width="128" height="128" rx="30" fill="#0B0B0B"/>
+  <rect x="352" y="318" width="62" height="156" rx="14" fill="#D7FF3E" transform="rotate(-45 383 396)"/>
+  <rect x="402" y="92" width="54" height="54" rx="12" fill="#D7FF3E" transform="rotate(14 429 119)"/>
+</svg>
